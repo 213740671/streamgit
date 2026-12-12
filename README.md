@@ -307,6 +307,7 @@ https://xcqrkj.com/web/video.php?roomnumber=10394232
 
 - [运行配置示例](./.env.example)
 - [本地打包说明](./docs/packaging.md)
+- [上游问题任务表与修复计划](./docs/issue-backlog.md)：按任务编号跟踪复现、修复、验证和发布状态。
 - [上游 StreamCap Wiki（参考资料）](https://github.com/ihmily/StreamCap/wiki)：仅供了解继承的功能，项目名称、路径及版本信息可能与 streamgit 不同。
 
 ## ❤️贡献者

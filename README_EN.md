@@ -303,6 +303,7 @@ https://xcqrkj.com/web/video.php?roomnumber=10394232
 
 - [Runtime configuration example](./.env.example)
 - [Local packaging guide](./docs/packaging_en.md)
+- [Upstream issue backlog and repair plan (Chinese)](./docs/issue-backlog.md): track reproduction, fixes, verification, and releases by stable task ID.
 - [Upstream StreamCap Wiki (reference only)](https://github.com/ihmily/StreamCap/wiki): useful for inherited features, but project names, paths, and version details may differ from streamgit.
 
 ## ❤️Contributors
