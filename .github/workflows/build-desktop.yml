@@ -61,6 +61,54 @@ jobs:
           }
           python scripts/build.py @buildArgs
 
+      - name: Launch the packaged Windows app with isolated user data
+        run: |
+          @'
+          import os
+          import subprocess
+          import tempfile
+          import time
+          from pathlib import Path
+
+          from PIL import ImageGrab
+
+          root = Path.cwd()
+          executable = root / "dist/streamgit/streamgit.exe"
+          screenshot = root / "build/r01-packaged-windows-startup.png"
+          with tempfile.TemporaryDirectory(prefix="streamgit-package-") as directory:
+              home = Path(directory)
+              env = {**os.environ, "APPDATA": str(home), "PYTHON_DOTENV_DISABLED": "1"}
+              process = subprocess.Popen([str(executable)], cwd=home, env=env)
+              log = home / "streamgit/logs/streamget.log"
+              try:
+                  deadline = time.monotonic() + 30
+                  while time.monotonic() < deadline:
+                      if process.poll() is not None:
+                          raise AssertionError(f"Packaged app exited with {process.returncode}")
+                      text = log.read_text(encoding="utf-8") if log.is_file() else ""
+                      if "Restored last route: /home" in text:
+                          break
+                      time.sleep(0.1)
+                  else:
+                      raise AssertionError(f"Packaged app did not establish a native session: {text}")
+                  time.sleep(1)
+                  ImageGrab.grab(all_screens=True).save(screenshot)
+                  assert screenshot.stat().st_size > 0
+                  ffmpeg = root / "dist/streamgit/_internal/ffmpeg/ffmpeg.exe"
+                  subprocess.run([str(ffmpeg), "-version"], check=True, capture_output=True, timeout=15)
+                  print("PASS: full packaged app connected, restored /home, and executed bundled FFmpeg")
+              finally:
+                  subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=False, timeout=10)
+                  process.wait(timeout=5)
+          '@ | python -
+
+      - name: Upload packaged Windows visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: r01-packaged-windows-startup
+          path: build/r01-packaged-windows-startup.png
+          if-no-files-found: error
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
