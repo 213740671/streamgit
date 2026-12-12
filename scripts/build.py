@@ -110,6 +110,8 @@ def pyinstaller_command(args: argparse.Namespace, target_platform: str) -> list[
         "tzdata",
         "--collect-data",
         "streamget",
+        "--collect-data",
+        "flet_web",
         "--name",
         APP_NAME,
         "--icon",

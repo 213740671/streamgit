@@ -11,7 +11,7 @@
   - Windows 包必须在 Windows 上打。
 - PyInstaller 不支持用 macOS 直接交叉打 Windows 包，反过来也一样。
 - 使用 Python **3.11** 或更高版本安装项目依赖，确保当前 Python 环境可以正常运行 streamgit。
-- Flet 客户端缓存按平台和版本隔离；升级框架后会下载匹配的客户端，不复用旧版协议的缓存。
+- Flet 客户端缓存按平台和版本隔离；升级框架后会下载匹配的客户端，不复用旧版协议的缓存。打包运行优先使用包内的匹配客户端，不沿用外部 `FLET_VIEW_PATH` 指向的旧客户端。
 
 ## 一键打包
 
@@ -25,7 +25,7 @@ python scripts/build.py
 
 - 准备 Flet desktop 运行资源。
 - 打包 `config`、`locales`、`assets`。
-- 打包 `streamget` 的数据文件。
+- 打包 `streamget` 的数据文件和 Web 运行资源，供桌面内的视频 API 及可选 Web 模式使用。
 - 如果存在内置 FFmpeg / Node.js，则一起打包。
 - macOS 下隐藏外层 PyInstaller Dock 图标，只显示窗口进程的 streamgit 图标。
 
@@ -170,10 +170,10 @@ streamgit 使用 Flet 桌面模式。macOS 下 Flet 会使用 `Flet.app` 作为�
 - 首次运行时会创建 streamgit 专属 Flet 副本：
 
 ```text
-~/Library/Application Support/streamgit/flet_client/<版本>/streamgit Flet.app
+~/Library/Application Support/streamgit/flet_client/flet-desktop-full-<版本>-<归档指纹>/streamgit Flet.app
 ```
 
-- 专属 Flet 副本会使用 streamgit 的应用图标。
+- 专属 Flet 副本会使用 streamgit 的应用图标。客户端归档变化后使用独立缓存目录，不复用旧客户端副本。
 
 因此正常情况下 Dock 只显示窗口进程的一个应用图标。
 

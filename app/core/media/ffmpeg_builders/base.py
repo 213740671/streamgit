@@ -1,4 +1,8 @@
 import abc
+import functools
+import os
+import shutil
+import subprocess
 from urllib.parse import urlsplit
 
 DEFAULT_CONFIG = {
@@ -25,6 +29,22 @@ FFMPEG_USER_AGENT = (
 # HLS streams from these platforms may use media segment extensions that do
 # not match the container detected by FFmpeg.
 RELAXED_HLS_EXTENSION_CHECK_PLATFORMS = ["chzzk"]
+
+
+@functools.lru_cache(maxsize=8)
+def _supports_hls_extension_picky(ffmpeg_executable: str) -> bool:
+    try:
+        result = subprocess.run(
+            [ffmpeg_executable, "-hide_banner", "-h", "demuxer=hls"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return "-extension_picky" in result.stdout or "-extension_picky" in result.stderr
 
 
 class FFmpegCommandBuilder(abc.ABC):
@@ -89,9 +109,11 @@ class FFmpegCommandBuilder(abc.ABC):
 
         hls_input_options = []
         if self.platform_key in RELAXED_HLS_EXTENSION_CHECK_PLATFORMS and input_url.path.lower().endswith(".m3u8"):
-            # Also present in security-backported builds such as FFmpeg 5.1.7.
-            # CHZZK uses fMP4 segments named .m4v, not raw MPEG-4 video.
-            hls_input_options = ["-extension_picky", "0"]
+            # HLS extension checking was security-backported to some older builds.
+            # CHZZK fMP4 segments can use .m4v/.m4s despite being MP4 media.
+            ffmpeg_executable = os.environ.get("FFMPEG_TEST_BIN") or shutil.which("ffmpeg") or "ffmpeg"
+            if _supports_hls_extension_picky(ffmpeg_executable):
+                hls_input_options = ["-extension_picky", "0"]
 
         # Leave the queue size at FFmpeg's default: 5.1 accepts the override only
         # on inputs, 8 on both sides, and 9 only on outputs.

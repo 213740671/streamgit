@@ -10,6 +10,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlsplit
 
 
@@ -87,6 +88,7 @@ class FFmpegBuilderRecordingTests(unittest.TestCase):
         sys.modules[package_name] = cls.builders
         cls.addClassCleanup(cls._unload_builders, package_name)
         spec.loader.exec_module(cls.builders)
+        cls.base_module = importlib.import_module(package_name + ".base")
 
         version = cls._run([cls.ffmpeg, "-version"])
         assert version.returncode == 0, version.stderr
@@ -365,9 +367,33 @@ class FFmpegBuilderRecordingTests(unittest.TestCase):
                     )
                     self._assert_recording(result, files, format_type, segment_record)
 
+    def test_older_ffmpeg_without_hls_option_omits_chzzk_override(self):
+        base = self.base_module
+        base._supports_hls_extension_picky.cache_clear()
+        unsupported_help = subprocess.CompletedProcess(
+            args=[self.ffmpeg, "-hide_banner", "-h", "demuxer=hls"],
+            returncode=0,
+            stdout="Demuxer hls [HLS demuxer]:\\n",
+            stderr="",
+        )
+        try:
+            with mock.patch.object(base.subprocess, "run", return_value=unsupported_help) as run:
+                builder = self.builders.create_builder(
+                    "ts",
+                    record_url=self.base_url + "/hls-m4v/playlist.m3u8",
+                    full_path=str(self.root / "legacy.ts"),
+                    platform_key="chzzk",
+                )
+                command = builder.build_command()
+            assert "-extension_picky" not in command
+            run.assert_called_once()
+        finally:
+            base._supports_hls_extension_picky.cache_clear()
+
     def test_other_platform_keeps_hls_demuxer_extension_matching(self):
-        # FFmpeg 9 added .m4v to the MOV demuxer, unlike 5.1.7/8. Use another
-        # allowed HLS suffix that is still not a valid MOV/fMP4 suffix on all.
+        base = self.base_module
+        base._supports_hls_extension_picky.cache_clear()
+        extension_picky = base._supports_hls_extension_picky(self.ffmpeg)
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
             result, files = self._record(
                 Path(directory) / "strict",
@@ -375,9 +401,14 @@ class FFmpegBuilderRecordingTests(unittest.TestCase):
                 record_url=self.base_url + "/hls-avi/playlist.m3u8",
                 platform_key="twitch",
             )
-            assert result.returncode != 0, result.stderr
-            assert "mismatches allowed extensions" in result.stderr, result.stderr
-            assert not any(file.stat().st_size for file in files), files
+            if extension_picky:
+                assert result.returncode != 0, result.stderr
+                assert "mismatches allowed extensions" in result.stderr, result.stderr
+                assert not any(file.stat().st_size for file in files), files
+            else:
+                # Builds without extension_picky (such as upstream FFmpeg
+                # 5.1.6) retain their previous HLS extension matching behavior.
+                self._assert_recording(result, files, "ts")
 
     def test_chzzk_keeps_local_hls_allowed_extensions_boundary(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:

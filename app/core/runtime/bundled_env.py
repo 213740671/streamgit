@@ -6,6 +6,16 @@ import sys
 from pathlib import Path
 
 
+def _bundled_flet_client_dir() -> Path:
+    """Provision only the desktop client archive shipped with this application."""
+    import flet_desktop
+
+    archive = Path(flet_desktop.get_package_bin_dir()) / flet_desktop.get_artifact_filename()
+    if not archive.is_file():
+        raise FileNotFoundError(f"Bundled Flet desktop archive not found: {archive}")
+    return flet_desktop.ensure_client_cached()
+
+
 def patch_macos_flet_launcher() -> None:
     """Launch Flet.app directly in macOS bundles to avoid a Dock icon for /usr/bin/open."""
     if not (getattr(sys, "frozen", False) and platform.system() == "Darwin"):
@@ -17,35 +27,9 @@ def patch_macos_flet_launcher() -> None:
     import tempfile
 
     import flet_desktop
-    import flet_desktop.version
     from flet.utils import random_string
 
     from app.core.runtime.paths import resource_dir, user_data_dir
-
-    def find_app_in_dir(client_dir: Path, excluded_path: Path | None = None) -> Path | None:
-        if not client_dir.is_dir():
-            return None
-
-        candidates = [
-            candidate for candidate in client_dir.iterdir() if candidate.suffix == ".app" and candidate.is_dir()
-        ]
-        for candidate in candidates:
-            if excluded_path is None or candidate.resolve() != excluded_path.resolve():
-                return candidate
-        return None
-
-    def find_cached_flet_app(excluded_path: Path) -> Path:
-        flet_view_path = os.environ.get("FLET_VIEW_PATH")
-        if flet_view_path:
-            source_app = find_app_in_dir(Path(flet_view_path), excluded_path)
-            if source_app:
-                return source_app
-
-        client_dir = flet_desktop.ensure_client_cached()
-        source_app = find_app_in_dir(client_dir, excluded_path)
-        if source_app:
-            return source_app
-        raise FileNotFoundError(f"Application bundle not found in {client_dir}")
 
     def has_materialized_framework_links(app_path: Path) -> bool:
         framework_root = app_path / "Contents" / "Frameworks"
@@ -72,8 +56,11 @@ def patch_macos_flet_launcher() -> None:
 
     def prepare_streamgit_flet_app() -> Path:
         target_app_name = "streamgit Flet.app"
-        target_app = Path(user_data_dir) / "flet_client" / flet_desktop.version.version / target_app_name
-        source_app = find_cached_flet_app(target_app)
+        client_dir = _bundled_flet_client_dir()
+        target_app = Path(user_data_dir) / "flet_client" / client_dir.name / target_app_name
+        source_app = flet_desktop.find_macos_app_bundle(client_dir)
+        if source_app is None:
+            raise FileNotFoundError(f"Application bundle not found in {client_dir}")
         target_icon = target_app / "Contents" / "Resources" / "AppIcon.icns"
         source_icon = Path(resource_dir) / "assets" / "icons" / "Appicon.icns"
 
@@ -148,22 +135,12 @@ def patch_macos_flet_launcher() -> None:
 
 
 def setup_bundled_flet_view() -> None:
-    """Configure the bundled Flet view path for PyInstaller desktop packages."""
-    if not getattr(sys, "frozen", False):
+    """Extract the bundled Windows client and override inherited developer paths."""
+    if not (getattr(sys, "frozen", False) and platform.system() == "Windows"):
         return
 
-    if platform.system() == "Darwin":
-        # Let flet_desktop use its official macOS flow: locate bundled
-        # flet-macos.tar.gz in the package app directory, extract it to the
-        # Flet client cache, then launch the discovered .app bundle.
-        return
-
-    if hasattr(sys, "_MEIPASS"):
-        # noinspection PyProtectedMember
-        base = Path(sys._MEIPASS)
-    else:
-        base = Path(sys.executable).parent / "_internal"
-
-    view_path = base / "flet_desktop" / "app" / "flet"
-    if (view_path / "flet.exe").is_file():
-        os.environ["FLET_VIEW_PATH"] = str(view_path)
+    view_path = _bundled_flet_client_dir() / "flet"
+    executable = view_path / "flet.exe"
+    if not executable.is_file():
+        raise FileNotFoundError(f"Bundled Flet desktop executable not found: {executable}")
+    os.environ["FLET_VIEW_PATH"] = str(view_path)

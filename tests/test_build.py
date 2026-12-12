@@ -1,3 +1,4 @@
+import argparse
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,21 @@ from scripts import build
 
 
 class FletArchiveCompatibilityTests(unittest.TestCase):
+    def test_pyinstaller_collects_flet_web_static_runtime(self):
+        args = argparse.Namespace(
+            bundle_ffmpeg=False,
+            bundle_node=False,
+            clean=False,
+            target_arch=None,
+        )
+
+        command = build.pyinstaller_command(args, "windows")
+
+        collect_data_index = command.index("--collect-data")
+        assert command[collect_data_index + 1] == "streamget"
+        assert command[collect_data_index + 2 : collect_data_index + 4] == ["--collect-data", "flet_web"]
+        assert "flet_video" not in command
+
     def test_upgrade_ignores_unversioned_and_other_version_clients(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
