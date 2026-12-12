@@ -3,7 +3,7 @@
   <h1>streamgit</h1>
 </div>
 <p align="center">
-  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
+  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.11%2B-blue.svg">
 </p>
 <div align="center">
   简体中文 / <a href="./README_EN.md">English</a>
@@ -46,7 +46,7 @@ streamgit 是一个基于 [StreamCap](https://github.com/ihmily/StreamCap) 的�
 
 ### 2.从源代码运行
 
-请先安装 **Python 3.10** 或更高版本，并满足 [pyproject.toml](./pyproject.toml) 及所选依赖的 Python 版本要求。
+请先安装 **Python 3.11** 或更高版本，并满足 [pyproject.toml](./pyproject.toml) 及所选依赖的 Python 版本要求。Python 3.10 用户须先升级 Python 并重新创建虚拟环境。
 
 1.**克隆项目代码**：
 
@@ -58,6 +58,8 @@ cd streamgit
 2.**安装依赖**：
 
 按运行方式选择一组依赖（均已包含 `streamget`）：
+
+依赖基线为 Flet / flet-video **1.0.5**、FastAPI **0.163.2 系列**，并要求包含安全修复的 Starlette。Flet 1.0.5 修复了旧版传入已移除 `openapi_prefix` 参数导致的 Web 启动失败；请安装完整依赖，不要单独降级 FastAPI。最低 Python 版本随 FastAPI 的安全修复提高到 3.11。
 
 ```bash
 # 桌面端
@@ -94,6 +96,10 @@ python main.py --web
 启动成功后，通过 `http://127.0.0.1:6006` 访问。主机、端口等配置见本地 [`.env.example`](./.env.example)；录制、Cookie、推送和安全登录选项可在程序设置页调整。
 
 如果程序提示缺少 FFmpeg，请访问 FFmpeg 官方下载页面[Download FFmpeg](https://ffmpeg.org/download.html)，下载预编译的 FFmpeg 可执行文件，并配置环境变量。
+
+本轮已验证 FFmpeg **8.0.1、9.1** 的短时录制与分段。CHZZK 的扩展名兼容选项仅用于 URL 路径以 `.m3u8` 结尾的 HLS 输入；旧构建须包含 `extension_picky`（例如 5.1.7 的安全回移，5.1.6 不包含）。未验证任意旧版或真实授权直播间；不要全局设置 `allowed_extensions=ALL`。
+
+Web 文件预览需单独运行 `python -m app.api.video_stream_service` 并设置 `VIDEO_API_EXTERNAL_URL`。其 URL 应与 Web 页面使用相同协议、相同站点（允许不同端口）；跨站部署请改用同源反向代理。视频 API 默认使用 `CORP: same-site`，仅在浏览器发送不可由页面脚本伪造的 `Sec-Fetch-Site: same-site` 时允许跨端口 IP 播放，并按该请求头区分缓存；不对所有来源开放。视频 API 本身没有登录鉴权，Web 登录不会保护另一端口的录像；不要直接暴露公网，应由反向代理统一鉴权。
 
 ## 🐋容器运行
 

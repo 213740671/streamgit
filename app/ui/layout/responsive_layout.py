@@ -17,6 +17,11 @@ def setup_responsive_layout(page: ft.Page, app: App) -> None:
         app.left_navigation_menu.width = 0
         app.left_navigation_menu.visible = False
 
+        async def navigate(e):
+            await page.push_route(
+                f"/{['home', 'recordings', 'settings', 'storage', 'about'][e.control.selected_index]}"
+            )
+
         app.bottom_navigation = ft.NavigationBar(
             destinations=[
                 ft.NavigationBarDestination(icon=ft.Icons.HOME, label=_["home"]),
@@ -25,9 +30,7 @@ def setup_responsive_layout(page: ft.Page, app: App) -> None:
                 ft.NavigationBarDestination(icon=ft.Icons.DRIVE_FILE_MOVE, label=_["storage"]),
                 ft.NavigationBarDestination(icon=ft.Icons.INFO, label=_["about"]),
             ],
-            on_change=lambda e: page.go(
-                f"/{['home', 'recordings', 'settings', 'storage', 'about'][e.control.selected_index]}"
-            ),
+            on_change=navigate,
         )
 
         app.content_area.expand = True

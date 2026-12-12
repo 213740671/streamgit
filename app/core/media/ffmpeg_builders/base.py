@@ -1,4 +1,5 @@
 import abc
+from urllib.parse import urlsplit
 
 DEFAULT_CONFIG = {
     "rw_timeout": "15000000",
@@ -77,11 +78,24 @@ class FFmpegCommandBuilder(abc.ABC):
         :return: List of strings representing the FFmpeg command components.
         """
         config = OVERSEAS_CONFIG if self.is_overseas else DEFAULT_CONFIG
+        input_url = urlsplit(self.record_url)
+        http_input_options = []
+        if input_url.scheme in {"http", "https"}:
+            http_input_options = ["-user_agent", FFMPEG_USER_AGENT]
+            if self.headers:
+                http_input_options.extend(["-headers", self.headers])
+            if self.proxy:
+                http_input_options.extend(["-http_proxy", self.proxy])
+
         hls_input_options = []
-        if self.platform_key in RELAXED_HLS_EXTENSION_CHECK_PLATFORMS:
-            # FFmpeg 8 rejects container/extension mismatches in strict mode.
+        if self.platform_key in RELAXED_HLS_EXTENSION_CHECK_PLATFORMS and input_url.path.lower().endswith(".m3u8"):
+            # Also present in security-backported builds such as FFmpeg 5.1.7.
+            # CHZZK uses fMP4 segments named .m4v, not raw MPEG-4 video.
             hls_input_options = ["-extension_picky", "0"]
 
+        # Leave the queue size at FFmpeg's default: 5.1 accepts the override only
+        # on inputs, 8 on both sides, and 9 only on outputs.
+        # Do not turn EOF into a reconnect: HLS manifests/segments are finite.
         # fmt: off
         command = [
             "ffmpeg",
@@ -90,35 +104,23 @@ class FFmpegCommandBuilder(abc.ABC):
             "-rw_timeout", config["rw_timeout"],
             "-loglevel", "error",
             "-hide_banner",
-            "-user_agent", FFMPEG_USER_AGENT,
+            *http_input_options,
             "-protocol_whitelist", "rtmp,crypto,file,http,https,tcp,tls,udp,rtp,httpproxy",
-            "-thread_queue_size", "1024",
             "-analyzeduration", config["analyzeduration"],
             "-probesize", config["probesize"],
             "-fflags", "+discardcorrupt+igndts",
+            "-correct_ts_overflow", "1",
             "-re",
             *hls_input_options,
             "-i", self.record_url,
             "-bufsize", config["bufsize"],
             "-sn",
             "-dn",
-            "-reconnect_delay_max", "60",
-            "-reconnect_streamed",
-            "-reconnect_at_eof",
             "-max_muxing_queue_size", config["max_muxing_queue_size"],
-            "-correct_ts_overflow", "1",
             "-avoid_negative_ts", "1",
             "-flush_packets", "1"
         ]
         # fmt: on
-
-        if self.headers:
-            command.insert(11, "-headers")
-            command.insert(12, self.headers)
-
-        if self.proxy:
-            command.insert(1, "-http_proxy")
-            command.insert(2, self.proxy)
 
         return command
 

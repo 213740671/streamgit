@@ -63,6 +63,17 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
+@app.middleware("http")
+async def set_media_resource_policy(request: Request, call_next):
+    response = await call_next(request)
+    # CORP's legacy same-site check excludes IP hosts, unlike Fetch Metadata.
+    # Trust only the browser's forbidden Sec- header for cross-port IP playback.
+    same_site = request.headers.get("sec-fetch-site") == "same-site"
+    response.headers["Cross-Origin-Resource-Policy"] = "cross-origin" if same_site else "same-site"
+    response.headers.add_vary_header("Sec-Fetch-Site")
+    return response
+
+
 @app.get("/api/videos")
 async def get_video(request: Request, filename: str = Query(...), subfolder: str | None = None):
 

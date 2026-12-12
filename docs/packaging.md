@@ -10,7 +10,8 @@
   - macOS 包必须在 macOS 上打。
   - Windows 包必须在 Windows 上打。
 - PyInstaller 不支持用 macOS 直接交叉打 Windows 包，反过来也一样。
-- 先安装项目依赖，确保当前 Python 环境可以正常运行 streamgit。
+- 使用 Python **3.11** 或更高版本安装项目依赖，确保当前 Python 环境可以正常运行 streamgit。
+- Flet 客户端缓存按平台和版本隔离；升级框架后会下载匹配的客户端，不复用旧版协议的缓存。
 
 ## 一键打包
 

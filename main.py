@@ -205,7 +205,7 @@ async def main(page: ft.Page) -> None:
         login_required = app.settings.get_config_value("login_required", False)
 
         if login_required:
-            session_token = await page.shared_preferences.get("session_token")
+            session_token = await ft.SharedPreferences().get("session_token")
             if not session_token or not auth_manager.validate_session(session_token):
 
                 async def on_login_success(token):

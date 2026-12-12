@@ -3,7 +3,7 @@
   <h1>streamgit</h1>
 </div>
 <p align="center">
-  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
+  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.11%2B-blue.svg">
 </p>
 <div align="center">
   English / <a href="./README.md">Chinese</a>
@@ -45,7 +45,7 @@ Successful packaging workflow runs use the Actions artifact names `streamgit-win
 
 ### 2. Running from Source Code
 
-Install **Python 3.10** or later, satisfying the Python requirements in [pyproject.toml](./pyproject.toml) and the selected dependencies.
+Install **Python 3.11** or later, satisfying the Python requirements in [pyproject.toml](./pyproject.toml) and the selected dependencies. Python 3.10 users must upgrade Python and recreate their virtual environment first.
 
 1.**Clone the Project Code**:
 
@@ -57,6 +57,8 @@ cd streamgit
 2.**Install Dependencies**:
 
 Choose one dependency set for your runtime mode (both already include `streamget`):
+
+The dependency baseline is Flet / flet-video **1.0.5**, the **FastAPI 0.163.2 series**, and a security-patched Starlette. Flet 1.0.5 fixes Web startup failures caused by forwarding the removed `openapi_prefix` argument. Install the complete dependency set instead of downgrading FastAPI separately. The FastAPI security fix raises the minimum Python version to 3.11.
 
 ```bash
 # For desktop
@@ -93,6 +95,10 @@ python main.py --web
 After successful startup, access it via `http://127.0.0.1:6006`. Host and port options are documented in the local [`.env.example`](./.env.example); recording, cookie, notification, and secure login options are available in the app's Settings page.
 
 If the program prompts that FFmpeg is missing, please visit the FFmpeg official download page [Download FFmpeg](https://ffmpeg.org/download.html) to download the precompiled FFmpeg executable files and configure the environment variables.
+
+Short recordings and segmentation have been verified with FFmpeg **8.0.1 and 9.1**. The CHZZK extension compatibility option applies only to HLS input URLs whose path ends in `.m3u8`. Older builds must include `extension_picky` (for example, the 5.1.7 security backport; 5.1.6 lacks it). Other older builds and authorized live rooms have not been verified. Do not set `allowed_extensions=ALL` globally.
+
+Web file preview requires `python -m app.api.video_stream_service` and `VIDEO_API_EXTERNAL_URL`. Use the same scheme and site as the Web UI; a different port is supported. Use a same-origin reverse proxy for cross-site deployments. The API defaults to `CORP: same-site`; cross-port IP playback is allowed only when the browser sends the script-forbidden `Sec-Fetch-Site: same-site` header, with cache variation on that header. It does not allow every origin. The video API has no login authentication, and Web login does not protect recordings on the other port. Do not expose it directly to the Internet; enforce authentication at the reverse proxy.
 
 ## 🐋Docker Running
 
