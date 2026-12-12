@@ -190,8 +190,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ffmpeg: '5.1.6 (no security backport)'
-            package_version: '7:5.1.6-0+deb12u1'
+          - ffmpeg: '5.1.5 (no extension_picky)'
+            package_version: '7:5.1.5-0+deb12u1'
             snapshot: '20240816T000000Z'
           - ffmpeg: '5.1.7 (security backport)'
             package_version: '7:5.1.7-0+deb12u1'
@@ -212,8 +212,6 @@ jobs:
                 > /etc/apt/sources.list
               rm -rf /var/lib/apt/lists/*
               apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=30 update -qq
-              apt-cache policy ffmpeg libavdevice59 libavformat59 libavcodec59 libavfilter8 libswresample4
-              apt-get -s -o Debug::pkgProblemResolver=yes install "ffmpeg=$FFMPEG_DEBIAN_VERSION" || true
               apt-get install -y --no-install-recommends "ffmpeg=$FFMPEG_DEBIAN_VERSION"
               dpkg-query --show --showformat="\${Version}\\n" ffmpeg
               ffmpeg -version

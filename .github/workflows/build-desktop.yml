@@ -90,6 +90,10 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
+      - name: Install Rosetta for Evermeet's x86_64 FFmpeg on Apple Silicon
+        if: runner.arch == 'ARM64'
+        run: sudo softwareupdate --install-rosetta --agree-to-license
+
       - name: Prepare bundled FFmpeg
         run: python scripts/download_ffmpeg.py --platform macos
 
