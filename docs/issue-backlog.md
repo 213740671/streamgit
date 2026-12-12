@@ -128,7 +128,7 @@
 
 | 切片 | 已落地结论 | 验证证据 |
 | --- | --- | --- |
-| R01.1 / BASE-001 | 安全升级路线：Python `>=3.11,<4.0`，Flet/flet-video 1.0.5、FastAPI `>=0.163.2,<0.164.0`、Starlette `>=1.3.1,<2.0.0`；四套依赖入口一致，桌面预装 Web 依赖，Web 不增加托盘包。 | Python 3.11.9 桌面、3.12.10 Web 的独立干净环境安装与依赖检查通过；实装 Flet 1.0.5、FastAPI 0.163.2、Starlette 1.10.0、StreamGet 4.0.10。云端分别安装项目依赖、桌面 requirements、Web requirements、Poetry，四入口的 Web 启动均通过。 |
+| R01.1 / BASE-001 | 安全升级路线：Python `>=3.11,<4.0`，Flet/flet-video 1.0.5、FastAPI `>=0.163.2,<0.164.0`、Starlette `>=1.3.1,<2.0.0`；四套依赖入口一致，桌面预装 Web 依赖，Web 不增加托盘包。 | Python 3.11.9 桌面、3.12.10 Web 的独立干净环境安装与依赖检查通过；实装 Flet 1.0.5、FastAPI 0.163.2、Starlette 1.10.0、StreamGet 4.0.10。云端分别安装项目依赖、桌面 requirements、Web requirements、Poetry，四入口依赖检查与媒体 API 回归均通过；实际 Web 主页、登录及导航由上述独立环境和打包 EXE 验收。 |
 | R01.1 / 必要界面兼容 | 迁移删除的 shared_preferences、go 路由及颜色别名；客户端归档按平台/版本与内容指纹隔离，打包版只使用包内匹配客户端。PyInstaller 包含 flet_web 静态资源；macOS 同步/异步启动路径均适配当前 Flet。视频 API 保持同站跨端口播放，不全局开放跨站嵌入。 | Web 登录、会话恢复、全部导航、移动导航、Windows 原生导航与本地预览通过；Web 视频可见并返回 206，跨站嵌入被浏览器阻止。macOS 原生客户端真实连接、居中及截图通过；Windows/macOS 完整 PyInstaller 程序均恢复 /home、显示主页并运行包内 FFmpeg。Windows EXE 的 Web 模式也实际打开主页及录制/设置/存储/说明页，无浏览器运行时错误。 |
 | R01.2 / BASE-002 | Ruff 目标为 py311；4 处超时异常改为等价的内置 TimeoutError，保留 UP041 和全部规则；CI、问题模板与 Python 基线一致。 | 最终 Ruff check 与 format 检查通过，范围含 main.py、app、tests、scripts/build.py、scripts/download_ffmpeg.py，共 106 文件已格式化；[云端 lint](https://github.com/213740671/streamgit/actions/runs/49003795259) 通过。 |
 | R01.3 / UP-522 | 删除非必要 thread_queue_size 覆盖与原无效 reconnect 参数，不新增断流恢复策略；HTTP headers/proxy/user_agent 和 correct_ts_overflow 放在正确输入侧。 | Debian FFmpeg 5.1.5、5.1.6、5.1.7，以及 Windows 8.0.1、9.1，各 9 项相关回归通过，无跳过。覆盖 11 种输出格式的分段/非分段、fMP4 HLS、转码、代理/请求头、本地输入、自然 EOF、404 与音视频解码。真实 recorder 调用链在本地 8/9 下分别通过普通 HTTP、CHZZK 式 HLS、404 失败清理。 |
@@ -160,7 +160,7 @@ FFmpeg 测试须将 `FFMPEG_TEST_BIN` / `FFPROBE_TEST_BIN` 指向同一构建；
 
 | 编号 | 已观察问题 | 后续动作与验收 | 状态/记录 |
 | --- | --- | --- | --- |
-| BASE-001 | 旧 Flet 传入已删除 openapi_prefix 导致 Web 启动失败；FastAPI 0.115.12 仅为历史绕过，不再作为支持基线。 | 已按安全路线统一四套安装入口；Python 最低 3.11；Flet/flet-video 1.0.5、FastAPI 0.163.2 系列及安全 Starlette。 | 已完成；四入口干净安装与 Web 启动、Windows/macOS 原生及完整打包验收通过；提交与云端证据见 [R01](#r01-整轮验收)；版本：未发布。 |
+| BASE-001 | 旧 Flet 传入已删除 openapi_prefix 导致 Web 启动失败；FastAPI 0.115.12 仅为历史绕过，不再作为支持基线。 | 已按安全路线统一四套安装入口；Python 最低 3.11；Flet/flet-video 1.0.5、FastAPI 0.163.2 系列及安全 Starlette。 | 已完成；四入口干净安装、独立环境实际 Web 运行、Windows/macOS 原生及完整打包验收通过；提交与云端证据见 [R01](#r01-整轮验收)；版本：未发布。 |
 | BASE-002 | 初始化后的 [云端 lint](https://github.com/213740671/streamgit/actions/runs/48969352422) 在继承文件中报 4 处 UP041。 | 已在 Python 3.11 基线上修正等价超时异常写法，保留全部规则；CI、Ruff 与 Python 最低版本一致。 | 已完成；最终本地 Ruff check/format（106 文件）和 [云端 lint](https://github.com/213740671/streamgit/actions/runs/49003795259) 均通过；实现与证据见 [R01](#r01-整轮验收)；版本：未发布。 |
 
 ## P1 任务
