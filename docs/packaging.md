@@ -92,7 +92,7 @@ vendor/ffmpeg/macos/ffmpeg
 vendor/ffmpeg/windows/ffmpeg.exe
 ```
 
-macOS 使用 Evermeet 提供的版本化 FFmpeg 9.1 x86_64 压缩包，避免已失效的动态发行下载地址；Apple Silicon 运行该二进制需要 Rosetta 2。Windows 下载当前 essentials 构建。脚本只提取 `ffmpeg` / `ffmpeg.exe`，不会保留 `ffplay`、`ffprobe`。
+macOS 使用 Evermeet 提供的版本化 FFmpeg 9.1 x86_64 压缩包，避免已失效的动态发行下载地址；Apple Silicon 运行该二进制需要 Rosetta 2。Windows 使用 Gyan 官方 GitHub Release 的 FFmpeg 9.1 essentials 构建，与录制验收版本一致，避免动态下载入口的间歇性 503。脚本只提取 `ffmpeg` / `ffmpeg.exe`，不会保留 `ffplay`、`ffprobe`；自定义原生 arm64/universal macOS 二进制不强制使用 Rosetta。
 
 打包时 `scripts/build.py` 会自动检测这些文件；存在则打进包里。若不想打包 FFmpeg：
 

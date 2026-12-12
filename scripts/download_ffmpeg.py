@@ -15,7 +15,7 @@ VENDOR_FFMPEG_DIR = ROOT / "vendor" / "ffmpeg"
 
 DEFAULT_URLS = {
     "macos": "https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip",
-    "windows": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+    "windows": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
 }
 
 
@@ -77,11 +77,15 @@ def extract_ffmpeg(archive_path: Path, output_path: Path, target_platform: str) 
 
 def verify_ffmpeg(ffmpeg_path: Path) -> None:
     command = [str(ffmpeg_path), "-version"]
-    if platform.system() == "Darwin" and platform.machine() == "arm64":
-        command = ["arch", "-x86_64", *command]
     try:
         import subprocess
 
+        if platform.system() == "Darwin" and platform.machine() == "arm64":
+            with ffmpeg_path.open("rb") as executable:
+                # Thin little-endian Mach-O header and CPU_TYPE_X86_64.
+                is_intel = executable.read(8) == b"\xcf\xfa\xed\xfe\x07\x00\x00\x01"
+            if is_intel:
+                command = ["arch", "-x86_64", *command]
         result = subprocess.run(command, capture_output=True, text=True, timeout=15)
     except Exception as exc:
         raise SystemExit(f"Failed to verify {ffmpeg_path}: {exc}") from exc
