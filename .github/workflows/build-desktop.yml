@@ -1,4 +1,5 @@
-name: Build Desktop Apps
+# Modified for streamgit by 213740671 (2026): independent desktop artifacts.
+name: Build streamgit Desktop Apps
 
 on:
   workflow_dispatch:
@@ -63,8 +64,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StreamCap-windows
-          path: dist/*
+          name: streamgit-windows
+          path: dist/streamgit*
           if-no-files-found: error
 
   build-macos:
@@ -107,11 +108,11 @@ jobs:
         run: |
           python -c "from pathlib import Path; path = Path('scripts/create_macos_dmg.sh'); path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))"
           bash -n scripts/create_macos_dmg.sh
-          bash scripts/create_macos_dmg.sh "dist/StreamCap.app" "dist/StreamCap-macos.dmg"
+          bash scripts/create_macos_dmg.sh "dist/streamgit.app" "dist/streamgit-macos.dmg"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StreamCap-macos
-          path: dist/StreamCap-macos.dmg
+          name: streamgit-macos
+          path: dist/streamgit-macos.dmg
           if-no-files-found: error

@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search and run-mode wording now target this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: ❓ (English)Question
 description: Have questions about using the program? Ask them here.
 title: ❓[Question] Please enter a title
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ Search for similar issues
       description: >
-        🔍 [Click here to search historical issues](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue) see if your question has already been asked.
+        🔍 [Search streamgit issues](https://github.com/213740671/streamgit/issues?q=is%3Aissue) to see if your question has already been asked.
       options:
         - label: I have searched the issues and found no similar questions
           required: true
@@ -21,7 +23,7 @@ body:
       label: 🔧 How did you run the program?
       description: Please select how you ran the program.
       options:
-        - Executable file run directly
+        - Running a locally built app or workflow artifact
         - Running with source code
     validations:
       required: true

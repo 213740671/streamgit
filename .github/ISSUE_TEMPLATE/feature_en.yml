@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search now targets this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: 🚀 (English)Feature request
 description: Propose new ideas or suggestions for the project.
 title: 🚀[Feature] Please enter a title
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ Search for similar issues
       description: >
-        🔍 [Click here to search historical issues](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue) using keywords to ensure there are no duplicate issues.
+        🔍 [Search streamgit issues](https://github.com/213740671/streamgit/issues?q=is%3Aissue) using keywords to ensure there are no duplicate issues.
       options:
         - label: I have searched the issues and found no similar issues
           required: true

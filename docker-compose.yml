@@ -1,7 +1,10 @@
 
+# Modified for streamgit by 213740671 (2026): build and run the local checkout.
 services:
-  streamcap:
-    image: ihmily/streamcap
+  streamgit:
+    build: .
+    image: streamgit:local
+    pull_policy: build
     tty: true
     ports:
       - "${PORT:-6006}:${PORT:-6006}"
@@ -19,24 +22,26 @@ services:
       timeout: 10s
       retries: 3
     networks:
-      - streamcap-network
+      - streamgit-network
 
   video_api:
-      image: ihmily/streamcap
-      command: python -m app.api.video_stream_service
-      ports:
-        - "${VIDEO_API_PORT:-6007}:${VIDEO_API_PORT:-6007}"
-      environment:
-        - TZ=${TZ:-Asia/Shanghai}
-        - CUSTOM_VIDEO_ROOT_DIR=${CUSTOM_VIDEO_ROOT_DIR:-./downloads}
-      volumes:
-        - ./downloads:/app/downloads
-        - ./.env:/app/.env
-      depends_on:
-        - streamcap
-      networks:
-        - streamcap-network
+    build: .
+    image: streamgit:local
+    pull_policy: build
+    command: python -m app.api.video_stream_service
+    ports:
+      - "${VIDEO_API_PORT:-6007}:${VIDEO_API_PORT:-6007}"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - CUSTOM_VIDEO_ROOT_DIR=${CUSTOM_VIDEO_ROOT_DIR:-./downloads}
+    volumes:
+      - ./downloads:/app/downloads
+      - ./.env:/app/.env
+    depends_on:
+      - streamgit
+    networks:
+      - streamgit-network
 
 networks:
-  streamcap-network:
+  streamgit-network:
     driver: bridge

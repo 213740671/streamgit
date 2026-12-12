@@ -1,3 +1,4 @@
+# Modified for streamgit: independent maintainer links with upstream attribution.
 import flet as ft
 
 from ..base_page import PageBase
@@ -308,8 +309,15 @@ class AboutPage(PageBase):
                                 ft.Text(self._["developer"], size=20, weight=ft.FontWeight.W_600, color=text_color),
                                 ft.ListTile(
                                     leading=ft.Icon(ft.Icons.PERSON, color=ft.Colors.GREY_800),
-                                    title=ft.Text("Hmily", size=18, weight=ft.FontWeight.W_500, color=text_color_700),
+                                    title=ft.Text(
+                                        "213740671", size=18, weight=ft.FontWeight.W_500, color=text_color_700
+                                    ),
                                     subtitle=ft.Text(self._["author"], size=14, color=text_color_500),
+                                ),
+                                ft.ListTile(
+                                    leading=ft.Icon(ft.Icons.SOURCE, color=ft.Colors.GREY_800),
+                                    title=ft.Text("StreamCap / Hmily & contributors", size=16, color=text_color_700),
+                                    subtitle=ft.Text("Apache License 2.0", size=14, color=text_color_500),
                                 ),
                                 developer_buttons,
                             ],
@@ -371,12 +379,12 @@ class AboutPage(PageBase):
 
     @staticmethod
     async def open_update_page(e):
-        url = "https://github.com/ihmily/StreamCap/releases"
+        url = "https://github.com/213740671/streamgit/releases"
         await e.page.launch_url(url)
 
     @staticmethod
     async def open_dos_page(e):
-        url = "https://github.com/ihmily/StreamCap/wiki"
+        url = "https://github.com/213740671/streamgit#readme"
         await e.page.launch_url(url)
 
     async def on_keyboard(self, e: ft.KeyboardEvent):

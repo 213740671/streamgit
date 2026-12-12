@@ -1,3 +1,4 @@
+# Modified for streamgit: independent application title and branding.
 import argparse
 import multiprocessing
 import os
@@ -132,7 +133,7 @@ def handle_page_resize(page: ft.Page, app: App) -> Callable:
 
 
 async def main(page: ft.Page) -> None:
-    page.title = "StreamCap"
+    page.title = "streamgit"
 
     _services = BackendServices.get()
     app = App(page, services=_services)

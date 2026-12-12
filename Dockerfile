@@ -1,3 +1,4 @@
+# Modified for streamgit by 213740671 (2026): packaging identity and license notices.
 FROM python:3.12-slim AS builder
 
 WORKDIR /app
@@ -13,10 +14,15 @@ COPY requirements-web.txt .
 RUN pip install --no-cache-dir -r requirements-web.txt
 
 COPY . .
-RUN mkdir -p /app/logs /app/downloads
+RUN mkdir -p /app/logs /app/downloads \
+    && test -f /app/LICENSE \
+    && test -f /app/NOTICE
 
 # Final stage: production image
 FROM python:3.12-slim
+
+LABEL org.opencontainers.image.title="streamgit" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 WORKDIR /app
 
@@ -34,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV TZ=Asia/Shanghai
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo "$TZ" > /etc/timezone
 
-# Copy Python dependencies and project files from the builder stage
+# Copy Python dependencies and project files, including LICENSE and NOTICE, from the builder stage
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /app/ ./

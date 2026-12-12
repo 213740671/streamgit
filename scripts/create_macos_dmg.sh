@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
+# Modified for streamgit by 213740671 (2026): independent packaging and attribution.
 set -euo pipefail
 
-APP_PATH="${1:-dist/StreamCap.app}"
-DMG_PATH="${2:-dist/StreamCap-macos.dmg}"
-VOLUME_NAME="${3:-StreamCap}"
+APP_PATH="${1:-dist/streamgit.app}"
+DMG_PATH="${2:-dist/streamgit-macos.dmg}"
+VOLUME_NAME="${3:-streamgit}"
 BACKGROUND_IMAGE="${4:-assets/images/dmg.jpg}"
+APP_BUNDLE_NAME="$(basename "$APP_PATH")"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WINDOW_WIDTH=830
 WINDOW_HEIGHT=540
 WINDOW_LEFT=440
@@ -27,7 +30,7 @@ if [ ! -f "$BACKGROUND_IMAGE" ]; then
   exit 1
 fi
 
-WORK_DIR="$(mktemp -d)"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/streamgit-dmg.XXXXXX")"
 MOUNT_DIR=""
 RW_DMG="$WORK_DIR/$VOLUME_NAME-rw.dmg"
 DEVICE=""
@@ -69,10 +72,11 @@ fi
 
 log "Copying app bundle and installer assets"
 cp -R "$APP_PATH" "$MOUNT_DIR/"
+cp "$PROJECT_ROOT/LICENSE" "$PROJECT_ROOT/NOTICE" "$MOUNT_DIR/"
 ln -s /Applications "$MOUNT_DIR/Applications"
 mkdir -p "$MOUNT_DIR/.background"
 cp "$BACKGROUND_IMAGE" "$MOUNT_DIR/.background/background.jpg"
-chmod -Rf u+rw "$MOUNT_DIR/$(basename "$APP_PATH")" "$MOUNT_DIR/.background"
+chmod -Rf u+rw "$MOUNT_DIR/$APP_BUNDLE_NAME" "$MOUNT_DIR/.background"
 
 log "Configuring Finder window layout"
 osascript <<APPLESCRIPT
@@ -90,7 +94,7 @@ tell application "Finder"
     set arrangement of viewOptions to not arranged
     set icon size of viewOptions to $ICON_SIZE
     set background picture of viewOptions to backgroundImage
-    set position of item "StreamCap.app" of container window to {$APP_ICON_X, $APP_ICON_Y}
+    set position of item "$APP_BUNDLE_NAME" of container window to {$APP_ICON_X, $APP_ICON_Y}
     set position of item "Applications" of container window to {$APPLICATIONS_ICON_X, $APPLICATIONS_ICON_Y}
     update without registering applications
     delay 3

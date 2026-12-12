@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search and run-mode wording now target this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: ❓ Question
 description: 对程序使用有疑问？在这里提出你的问题。
 title: ❓[Question] 请输入标题
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ 搜索是否存在类似问题
       description: >
-        🔍 [点击这里搜索历史issue](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue) 使用关键词搜索，看看是否已经有人问过类似的问题。
+        🔍 [点击这里搜索 streamgit 历史 issue](https://github.com/213740671/streamgit/issues?q=is%3Aissue) 使用关键词搜索，看看是否已经有人问过类似的问题。
       options:
         - label: 我已经搜索过issues，没有找到相似的问题
           required: true
@@ -21,7 +23,7 @@ body:
       label: 🔧 运行方式
       description: 请选择你是如何运行程序的。
       options:
-        - 直接运行的exe文件
+        - 运行本地打包程序或工作流产物
         - 使用源代码运行
     validations:
       required: true

@@ -1,16 +1,9 @@
 <div align="center">
-  <img src="./assets/images/logo.svg" alt="StreamCap" />
+  <img src="./assets/images/logo.svg" alt="streamgit" />
+  <h1>streamgit</h1>
 </div>
 <p align="center">
-  <img alt="Python version" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
-  <a href="https://github.com/ihmily/StreamCap">
-      <img alt="Supported Platforms" src="https://img.shields.io/badge/Platforms-Win%20%7C%20Mac%20%7C%20Linux-6B5BFF.svg"></a>
-    <a href="https://hub.docker.com/r/ihmily/streamcap/tags">
-      <img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/ihmily/streamcap?label=Docker%20Pulls&color=2496ED&logo=docker&v=0"></a>
-  <a href="https://github.com/ihmily/StreamCap/releases/latest">
-      <img alt="Latest Release" src="https://img.shields.io/github/v/release/ihmily/StreamCap"></a>
-  <a href="https://github.com/ihmily/StreamCap/releases/latest">
-      <img alt="Downloads" src="https://img.shields.io/github/downloads/ihmily/StreamCap/total?v=0"></a>
+  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
 </p>
 <div align="center">
   English / <a href="./README.md">Chinese</a>
@@ -18,11 +11,15 @@
 
 
 
-StreamCap is a multi-platform live stream recording client based on FFmpeg and StreamGet. It covers over 40 mainstream live streaming platforms both domestically and internationally, and supports features such as batch recording, loop monitoring, timed monitoring, and automatic transcoding.
+> Modification notice: streamgit contributors modified this document to update project branding, repository links, and run/build instructions.
+
+streamgit is a multi-platform live stream recording client based on [StreamCap](https://github.com/ihmily/StreamCap), using FFmpeg and StreamGet. It supports batch recording, loop monitoring, scheduled monitoring, and automatic transcoding. Its initial development version is `0.1.0`; no release has been published.
+
+The original project was developed by Hmily and the upstream contributors under [Apache-2.0](./LICENSE). This project retains the original copyright, license, and contributor attribution.
 
 ## ✨Features
 
-- **Multi-Platform Support**: Compatible with Windows, macOS, and Web environments.
+- **Runtime Modes**: Desktop mode on Windows/macOS and Web mode; use Web mode on Linux.
 - **Loop Monitoring**: Real-time monitoring of live stream status. Recording starts immediately when a stream goes live.
 - **Scheduled Tasks**: Checks live stream status within a set time range.
 - **Multiple Output Formats**: Supports ts, flv, mkv, mov, mp4, mp3, m4a, and other formats.
@@ -31,44 +28,47 @@ StreamCap is a multi-platform live stream recording client based on FFmpeg and S
 
 ## 📸Recording Interface
 
-![StreamCap Interface](./assets/images/example02.jpg)
+The image below is a retained **upstream StreamCap reference screenshot**, illustrating the interface and recording workflow. It is not a screenshot of the newly branded streamgit app.
+
+![Upstream StreamCap reference interface](./assets/images/example02.jpg)
 
 ## 🛠️Quick Start
 
-### 1. **Run the Pre-Built Program**
+### 1. Releases and Local Builds
 
-Visit the [StreamCap Releases](https://github.com/ihmily/StreamCap/releases/latest) page and download the latest version according to your operating system:
+This initial setup does not publish prebuilt programs. Run from source as described below, or follow the [packaging guide](./docs/packaging_en.md) to build locally:
 
-- **Windows Users**: Download the `StreamCap.zip` file, extract it, and run `StreamCap.exe`.
-- **macOS Users**: Download the `StreamCap.dmg` file and follow the on-screen instructions to install, then you can find the application in the Launchpad to run it.
+- **Windows**: The entry point is `dist/streamgit/streamgit.exe`. Keep the complete `streamgit` directory, including `_internal`, when running it.
+- **macOS**: The build output is `dist/streamgit.app`.
+
+Successful packaging workflow runs use the Actions artifact names `streamgit-windows` and `streamgit-macos`; these are separate from formal releases. Any future releases will be listed at [streamgit Releases](https://github.com/213740671/streamgit/releases). That destination does not imply that installers are currently available.
 
 ### 2. Running from Source Code
 
-Ensure you have **Python 3.10** or a higher version installed.💥
+Install **Python 3.10** or later, satisfying the Python requirements in [pyproject.toml](./pyproject.toml) and the selected dependencies.
 
 1.**Clone the Project Code**:
 
 ```bash
-git clone https://github.com/ihmily/StreamCap.git
-cd StreamCap
+git clone https://github.com/213740671/streamgit.git
+cd streamgit
 ```
 
 2.**Install Dependencies**:
 
+Choose one dependency set for your runtime mode (both already include `streamget`):
+
 ```bash
-# Install core dependencies
-pip install -i https://pypi.org/simple streamget 
-
 # For desktop
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
-# For web
-pip install -r requirements-web.txt
+# Or for web
+python -m pip install -r requirements-web.txt
 ```
 
 3.**Configure the Runtime Environment**：
 
-Copy the `.env.example` sample configuration file and rename it to `.env`
+Copy the `.env.example` sample configuration file to `.env` (in Windows PowerShell, use `Copy-Item .env.example .env`):
 
 ```bash
 cp .env.example .env
@@ -90,7 +90,7 @@ Alternatively, you can start it without modifying the configuration file by usin
 python main.py --web
 ```
 
-After successful startup, access it via `http://127.0.0.1:6006`.For more configuration details, refer to the [Web Operation Guide](https://github.com/ihmily/StreamCap/wiki/Installation-Guide#web-operation)
+After successful startup, access it via `http://127.0.0.1:6006`. Host and port options are documented in the local [`.env.example`](./.env.example); recording, cookie, notification, and secure login options are available in the app's Settings page.
 
 If the program prompts that FFmpeg is missing, please visit the FFmpeg official download page [Download FFmpeg](https://ffmpeg.org/download.html) to download the precompiled FFmpeg executable files and configure the environment variables.
 
@@ -100,13 +100,13 @@ No Python environment is required on your local machine. Before running the comm
 
 1.**Quick Start**
 
-The simplest method is to use `docker compose`. Navigate to the project root directory and execute the following command (ensure the `.env` file exists):
+Prepare `.env` in the project root and run the following command. Compose builds the current checkout locally as `streamgit:local`; it does not depend on the upstream Docker Hub image:
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-You can use the `-d` flag to run in the background. Note that the default timezone in the container is `Asia/Shanghai`. If you need to change it, you can configure it in the `.env` file.
+Add `-d` to run in the background. The default timezone is `Asia/Shanghai` and can be changed in `.env`. The default Web address is `http://127.0.0.1:6006`; see [docker-compose.yml](./docker-compose.yml) for port mappings and data mounts.
 
 2.**Stop Container Instances**:
 
@@ -114,20 +114,24 @@ You can use the `-d` flag to run in the background. Note that the default timezo
 docker compose stop
 ```
 
-3.**Build the Image(Optional)**:
+3.**Build the Image Separately (Optional)**:
 
-The code version in the Docker image repository may not always be the latest. If you need to run the latest code from the main branch of this repository, you can build it locally as a custom image.
+To build the current checkout without Compose:
 
+```bash
+docker build -t streamgit:local .
 ```
-docker build -t streamcap .
-```
 
-## 😺 Supported Platforms
+The optional publication destination is `ghcr.io/213740671/streamgit`. Use it only after this repository's image publication workflow succeeds and the required image tag actually exists; this initial setup does not guarantee a published image. The default Compose configuration always uses the local build.
 
-**Domestic Platforms (30+)**:  
+## 😺 Platforms and URL Examples
+
+Platform adapters are provided by `streamget`. The inherited platform list and URL formats below are reference examples, not a fresh verification of every site's current availability. Site changes, cookies, network conditions, and dependency versions can affect recording.
+
+**Domestic Platform Examples**:
 Douyin, Kuaishou, Huya, Douyu, Bilibili, RedNote, YY, Inke, Acfun, Blued, JD, Taobao, ...
 
-**International Platforms (10+)**:  
+**International Platform Examples**:
 TikTok, Twitch, PandTV, Soop, Twitcasting, CHZZK, Shopee, YouTube, LiveMe, Flextv, Popkontv, Bigo, ...
 
 **Example URLs**:  
@@ -297,9 +301,15 @@ https://xcqrkj.com/web/video.php?roomnumber=10394232
 
 ## 📖Documentation
 
-For full documentation and advanced usage, visit the [official documentation](https://github.com/ihmily/StreamCap/wiki).
+- [Runtime configuration example](./.env.example)
+- [Local packaging guide](./docs/packaging_en.md)
+- [Upstream StreamCap Wiki (reference only)](https://github.com/ihmily/StreamCap/wiki): useful for inherited features, but project names, paths, and version details may differ from streamgit.
 
 ## ❤️Contributors
+
+New streamgit contributions can be reviewed in [this repository's commit history](https://github.com/213740671/streamgit/commits). [This repository's contributor list](https://github.com/213740671/streamgit/graphs/contributors) also includes the retained upstream history.
+
+Thanks to the [upstream StreamCap contributors](https://github.com/ihmily/StreamCap/graphs/contributors) for the original work. The following image credits upstream contributors, not a separate streamgit contribution record:
 
 <a href="https://github.com/ihmily/StreamCap/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=ihmily/StreamCap" />
@@ -307,7 +317,7 @@ For full documentation and advanced usage, visit the [official documentation](ht
 
 ## 📜License
 
-StreamCap is released under the Apache License 2.0. For more details, see the [LICENSE](./LICENSE) file.
+streamgit retains StreamCap's Apache License 2.0 and original copyright notices. See the unchanged [LICENSE](./LICENSE) file for the license and [NOTICE](./NOTICE) for source attribution and modification notices.
 
 ## 🙏Special Thanks
 
@@ -317,4 +327,4 @@ Special thanks to the following open-source projects and technologies for their 
 - [FFmpeg](https://ffmpeg.org)
 - [streamget](https://github.com/ihmily/streamget)
 
-If you have any questions or suggestions, please feel free to contact us via GitHub Issues.
+Please submit questions or suggestions to [streamgit Issues](https://github.com/213740671/streamgit/issues).

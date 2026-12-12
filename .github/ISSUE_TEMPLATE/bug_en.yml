@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search and run-mode wording now target this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: 🐛 (English)Bug report
 description: Create a bug report to help improve the project.
 title: 🐛[BUG] Please enter a title
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ Confirm if similar issues exist
       description: >
-        🔍 [Click here to search historical issues](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue)  
+        🔍 [Search streamgit issues](https://github.com/213740671/streamgit/issues?q=is%3Aissue)
         Please make sure your issue hasn't been reported before.
       options:
         - label: I have searched the issues and found no similar problems
@@ -22,7 +24,7 @@ body:
       label: 🔧 How did you run the program?
       description: Please select how you ran the program.
       options:
-        - Directly running the exe file
+        - Running a locally built app or workflow artifact
         - Running with source code
     validations:
       required: true

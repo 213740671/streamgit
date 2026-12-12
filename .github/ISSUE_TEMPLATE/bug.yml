@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search and run-mode wording now target this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: 🐛 Bug report
 description: 创建Bug报告以帮助项目改进。
 title: 🐛[BUG] 请输入标题
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ 确认是否已存在类似问题
       description: >
-        🔍 [点击这里搜索历史issue](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue) 
+        🔍 [点击这里搜索 streamgit 历史 issue](https://github.com/213740671/streamgit/issues?q=is%3Aissue)
         请确保你的问题没有被报告过。
       options:
         - label: 我已经搜索过issues，没有找到类似问题
@@ -22,7 +24,7 @@ body:
       label: 🔧 运行方式
       description: 请选择你是如何运行程序的。
       options:
-        - 直接运行预构建的程序
+        - 运行本地打包程序或工作流产物
         - 使用源代码运行
     validations:
       required: true

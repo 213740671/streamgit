@@ -1,3 +1,4 @@
+# Modified for streamgit: updates and downloads belong to the independent repository.
 import asyncio
 import json
 import os
@@ -64,7 +65,7 @@ class UpdateChecker:
     def _load_update_config() -> UpdateConfig:
         auto_check = os.getenv("AUTO_CHECK_UPDATE", "false").lower() == "true"
         update_source = os.getenv("UPDATE_SOURCE", "both").lower()
-        github_repo = os.getenv("GITHUB_REPO", "ihmily/StreamCap")
+        github_repo = os.getenv("GITHUB_REPO", "213740671/streamgit")
         custom_api = os.getenv("CUSTOM_UPDATE_API", "")
         check_interval = int(os.getenv("UPDATE_CHECK_INTERVAL", "86400"))
 
@@ -284,7 +285,7 @@ class UpdateChecker:
     def open_download_page(self, update_info: dict[str, Any]) -> None:
         import platform
 
-        url = update_info.get("download_url", "https://github.com/ihmily/StreamCap/releases/latest")
+        url = update_info.get("download_url", "https://github.com/213740671/streamgit/releases")
 
         download_urls = update_info.get("download_urls", {})
         if download_urls:

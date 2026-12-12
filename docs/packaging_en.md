@@ -1,6 +1,8 @@
-# StreamCap Packaging Guide
+# streamgit Packaging Guide
 
-This document explains how to package the StreamCap desktop app with PyInstaller and how to prepare optional bundled FFmpeg / Node.js executables.
+> Modification notice: streamgit contributors modified this document to update project branding, build artifacts, and runtime paths. It is based on the [StreamCap](https://github.com/ihmily/StreamCap) packaging guide, with upstream attribution and [Apache-2.0](../LICENSE) retained.
+
+This document explains how to package the streamgit desktop app with PyInstaller and how to prepare optional bundled FFmpeg / Node.js executables. The initial development version is `0.1.0`; this initial setup does not publish prebuilt programs.
 
 ## Requirements
 
@@ -8,7 +10,7 @@ This document explains how to package the StreamCap desktop app with PyInstaller
   - Build macOS packages on macOS.
   - Build Windows packages on Windows.
 - PyInstaller does not support cross-compiling between macOS and Windows.
-- Install project dependencies first and make sure StreamCap can run in the current Python environment.
+- Install project dependencies first and make sure streamgit can run in the current Python environment.
 
 ## One-Command Build
 
@@ -24,25 +26,25 @@ The script automatically:
 - Bundles `config`, `locales`, and `assets`.
 - Bundles `streamget` data files.
 - Bundles optional FFmpeg / Node.js executables when present.
-- On macOS, hides the outer PyInstaller Dock icon so only one StreamCap panda icon is shown.
+- On macOS, hides the outer PyInstaller Dock icon so only the window process's streamgit icon is shown.
 
 macOS output:
 
 ```text
-dist/StreamCap.app
+dist/streamgit.app
 ```
 
 Run it with:
 
 ```bash
-open dist/StreamCap.app
+open dist/streamgit.app
 ```
 
 Windows output:
 
 ```text
-dist/StreamCap/
-├─ StreamCap.exe
+dist/streamgit/
+├─ streamgit.exe
 └─ _internal/
    ├─ assets/
    ├─ config/
@@ -50,9 +52,11 @@ dist/StreamCap/
    └─ ...
 ```
 
-Windows uses the PyInstaller one-dir layout: `StreamCap.exe` stays at the top level as the user entry point, while runtime dependencies, resources, and DLLs live under `_internal`.
+Windows uses the PyInstaller one-dir layout: `dist/streamgit/streamgit.exe` is the entry point, while runtime dependencies, resources, and DLLs live in `_internal` alongside it. Keep the complete `streamgit` directory when distributing or moving the app.
 
-GitHub Actions automatically zips downloaded artifacts, so the workflow uploads the app directory under `dist` instead of creating an inner zip first. After downloading `StreamCap-windows.zip`, extracting it once gives a `StreamCap` folder.
+After a successful packaging workflow run, its GitHub Actions run page provides artifacts named `streamgit-windows` and `streamgit-macos`. Actions provides ZIP downloads; retain the complete application structure after extraction. Actions artifacts are not formal releases, and these names do not imply that artifacts have already been generated for this repository.
+
+Any future formal releases will be listed at [streamgit Releases](https://github.com/213740671/streamgit/releases); for now, build locally using this guide.
 
 ## macOS Architecture
 
@@ -103,8 +107,8 @@ Runtime behavior:
 Destination:
 
 ```text
-macOS:   ~/Library/Application Support/StreamCap/ffmpeg/ffmpeg
-Windows: %APPDATA%\StreamCap\ffmpeg\ffmpeg.exe
+macOS:   ~/Library/Application Support/streamgit/ffmpeg/ffmpeg
+Windows: %APPDATA%\streamgit\ffmpeg\ffmpeg.exe
 ```
 
 ## Bundled Node.js
@@ -150,34 +154,34 @@ Runtime behavior:
 Destination:
 
 ```text
-macOS:   ~/Library/Application Support/StreamCap/node/node
-Windows: %APPDATA%\StreamCap\node\node.exe
+macOS:   ~/Library/Application Support/streamgit/node/node
+Windows: %APPDATA%\streamgit\node\node.exe
 ```
 
 ## macOS Flet Notes
 
-StreamCap uses Flet desktop mode. On macOS, Flet uses `Flet.app` as the actual window process.
+streamgit uses Flet desktop mode. On macOS, Flet uses `Flet.app` as the actual window process.
 
 The packaged app applies the following handling:
 
-- The outer `StreamCap.app` runs as a background agent and does not show a Dock icon.
+- The outer `streamgit.app` runs as a background agent and does not show a Dock icon.
 - The global Flet cache is not modified directly.
-- On first launch, StreamCap creates its own Flet app copy:
+- On first launch, streamgit creates its own Flet app copy:
 
 ```text
-~/Library/Application Support/StreamCap/flet_client/<version>/StreamCap Flet.app
+~/Library/Application Support/streamgit/flet_client/<version>/streamgit Flet.app
 ```
 
-- The dedicated Flet copy uses the StreamCap panda icon.
+- The dedicated Flet copy uses the streamgit app icon.
 
-In normal use, the Dock should show only one panda icon.
+In normal use, the Dock should show only the window process's app icon.
 
 If macOS keeps showing an old icon after upgrading Flet or changing icons, delete the dedicated Flet cache and restart Dock:
 
 ```bash
-rm -rf "$HOME/Library/Application Support/StreamCap/flet_client"
+rm -rf "$HOME/Library/Application Support/streamgit/flet_client"
 killall Dock
-open dist/StreamCap.app
+open dist/streamgit.app
 ```
 
 ## User Data Directory
@@ -187,13 +191,13 @@ In packaged builds, mutable files such as config, logs, FFmpeg, and Node.js are 
 Locations:
 
 ```text
-macOS:   ~/Library/Application Support/StreamCap
-Windows: %APPDATA%\StreamCap
+macOS:   ~/Library/Application Support/streamgit
+Windows: %APPDATA%\streamgit
 ```
 
-On Windows, the default recording directory is `downloads` next to `StreamCap.exe`, so large videos are not written to the C drive user data directory by default. If the user chooses a save directory in Settings, that value takes precedence.
+On Windows, the default recording directory is `downloads` next to `streamgit.exe`, so large videos are not written to the C drive user data directory by default. If the user chooses a save directory in Settings, that value takes precedence.
 
-When running from source, StreamCap still uses the project directory for easier development and debugging.
+When running from source, streamgit still uses the project directory for easier development and debugging.
 
 ## Common Commands
 

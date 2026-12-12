@@ -1,0 +1,22 @@
+streamgit
+https://github.com/213740671/streamgit
+
+Based on StreamCap: https://github.com/ihmily/StreamCap
+Copyright (C) 2025-2026 Hmily and StreamCap contributors.
+Original code is licensed under the Apache License, Version 2.0; see LICENSE.
+Original authorship is retained in the Git history and source notices.
+
+Copyright (C) 2026 213740671 for streamgit modifications.
+The streamgit project identity, application branding, update source,
+documentation, and packaging configuration have been changed from StreamCap.
+Modified text files carry their own modification notices or metadata.
+The streamgit logo and application icons are new artwork.
+The screenshots retained in assets/images are upstream reference images,
+not screenshots of a separately released streamgit build.
+
+streamgit is independently developed and is not an official StreamCap release.
+No endorsement by the original authors is implied.
+
+Third-party dependencies and bundled executables retain their own licenses.
+In particular, FFmpeg and Node.js are not relicensed by this notice; their
+applicable licenses and notices must accompany any bundled distribution.

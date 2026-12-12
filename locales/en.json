@@ -1,4 +1,5 @@
 {
+  "_modification_notice": "Modified by streamgit contributors for welcome, login, and shutdown branding and maintainer attribution. Based on https://github.com/ihmily/StreamCap under Apache-2.0; original attribution retained.",
   "sidebar": {
     "home": "Home",
     "recordings": "Recordings",
@@ -13,7 +14,7 @@
     "colors": "Color List"
   },
     "home_page": {
-      "welcome": "Welcome to StreamCap",
+      "welcome": "Welcome to streamgit",
       "tagline": "Record every exciting moment of the live broadcast",
       "start_recording": "Start Recording",
       "recording_list": "Recording List",
@@ -223,7 +224,7 @@
     "scheduled_shutdown_pick_time": "Select daily shutdown time",
     "scheduled_shutdown_more": "Open shutdown settings",
     "scheduled_shutdown_tip": "Start the shutdown countdown at the selected time every day",
-    "scheduled_shutdown_system_message": "StreamCap scheduled shutdown started; it can be cancelled within 60 seconds",
+    "scheduled_shutdown_system_message": "streamgit scheduled shutdown started; it can be cancelled within 60 seconds",
     "scheduled_shutdown_countdown": "The system will shut down in {seconds} seconds.",
     "scheduled_shutdown_cancel": "Cancel this shutdown",
     "scheduled_shutdown_cancelled": "This shutdown has been cancelled",
@@ -243,7 +244,7 @@
     "quick_shutdown_cancelled": "Quick shutdown cancelled",
     "quick_shutdown_failed": "Unable to schedule quick shutdown: {error}",
     "quick_shutdown_cancel_failed": "Unable to cancel quick shutdown: {error}",
-    "quick_shutdown_system_message": "StreamCap quick shutdown: {hours}-hour countdown",
+    "quick_shutdown_system_message": "streamgit quick shutdown: {hours}-hour countdown",
     "is_proxy_enabled": "Configuration for using proxy and related settings",
     "enable_proxy": "Enable Proxy",
     "proxy_address": "Proxy Address",
@@ -416,7 +417,7 @@
     "automatic_transcoding": "Auto Transcode",
     "status_push": "Live Status",
     "developer": "Developer",
-    "author": "Author",
+    "author": "streamgit Maintainer",
     "view_update": "View Updates",
     "view_docs": "View Documentation",
     "update": "Version Update"
@@ -526,7 +527,7 @@
     "exit": "Exit Program"
   },
   "login_page": {
-    "login_title": "StreamCap Login",
+    "login_title": "streamgit Login",
     "login_subtitle": "Please login to your account",
     "username": "Username",
     "password": "Password",

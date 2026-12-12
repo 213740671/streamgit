@@ -1,3 +1,4 @@
+# Modified for streamgit: independent tray identity.
 import os
 import threading
 
@@ -61,7 +62,7 @@ class TrayManager:
 
             menu = pystray.Menu(pystray.MenuItem(_["restore"], on_restore), pystray.MenuItem(_["exit"], on_exit))
 
-            self.icon = pystray.Icon("StreamCap", self.create_image(), "StreamCap", menu)
+            self.icon = pystray.Icon("streamgit", self.create_image(), "streamgit", menu)
             self.is_running = True
             self.icon.run()
         except ImportError as e:

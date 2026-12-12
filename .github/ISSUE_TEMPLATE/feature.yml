@@ -1,3 +1,5 @@
+# Modified for streamgit: issue search now targets this project.
+# Source: https://github.com/ihmily/StreamCap (Apache-2.0); original attribution retained.
 name: 🚀 Feature request
 description: 提出你对项目的新想法或建议。
 title: 🚀[Feature] 请输入标题
@@ -12,7 +14,7 @@ body:
     attributes:
       label: ⚠️ 搜索是否存在类似issue
       description: >
-        🔍 [点击这里搜索历史issue](https://github.com/ihmily/StreamCap/issues?q=is%3Aissue) 使用关键词搜索，确保没有重复的issue。
+        🔍 [点击这里搜索 streamgit 历史 issue](https://github.com/213740671/streamgit/issues?q=is%3Aissue) 使用关键词搜索，确保没有重复的issue。
       options:
         - label: 我已经搜索过issues，没有发现相似issue
           required: true

@@ -1,9 +1,10 @@
+# Modified for streamgit: isolate packaged application data from StreamCap.
 import os
 import shutil
 import sys
 from pathlib import Path
 
-APP_NAME = "StreamCap"
+APP_NAME = "streamgit"
 EXECUTABLE_SUFFIX = ".exe" if sys.platform == "win32" else ""
 
 

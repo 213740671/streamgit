@@ -1,11 +1,12 @@
+# Modified for streamgit: independent project identity and packaging metadata.
 [project]
-name = "StreamCap"
-version = "1.0.3"
-description = "Live Stream Recorder"
+name = "streamgit"
+version = "0.1.0"
+description = "Multi-platform live stream recorder based on StreamCap"
 authors = [{ name = "Hmily" }]
+maintainers = [{ name = "213740671" }]
 license = {text = "Apache-2.0"}
 readme = "README.md"
-url='https://github.com/ihmily/StreamCap'
 requires-python = ">=3.10,<4.0"
 
 dependencies = [
@@ -23,19 +24,21 @@ dependencies = [
 ]
 
 [project.urls]
-Documentation = "https://github.com/ihmily/StreamCap/wiki"
-Homepage = "https://github.com/ihmily/StreamCap"
-Source = "https://github.com/ihmily/StreamCap"
+Documentation = "https://github.com/213740671/streamgit#readme"
+Homepage = "https://github.com/213740671/streamgit"
+Source = "https://github.com/213740671/streamgit"
+Issues = "https://github.com/213740671/streamgit/issues"
+Upstream = "https://github.com/ihmily/StreamCap"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.flet]
-org = "io.github.ihmily.streamcap"
-product = "StreamCap"
-company = "io.github.ihmily.streamcap"
-copyright = "Copyright (C) 2025 by Hmily"
+org = "io.github.213740671.streamgit"
+product = "streamgit"
+company = "io.github.213740671.streamgit"
+copyright = "Copyright (C) 2025-2026 Hmily and contributors; streamgit modifications by 213740671"
 compile.app = false
 compile.packages = false
 compile.cleanup = true

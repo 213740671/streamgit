@@ -1,16 +1,9 @@
 <div align="center">
-  <img src="./assets/images/logo.svg" alt="StreamCap" />
+  <img src="./assets/images/logo.svg" alt="streamgit" />
+  <h1>streamgit</h1>
 </div>
 <p align="center">
-  <img alt="Python version" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
-  <a href="https://github.com/ihmily/StreamCap">
-      <img alt="Supported Platforms" src="https://img.shields.io/badge/Platforms-Win%20%7C%20Mac%20%7C%20Linux-6B5BFF.svg"></a>
-    <a href="https://hub.docker.com/r/ihmily/streamcap/tags">
-      <img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/ihmily/streamcap?label=Docker%20Pulls&color=2496ED&logo=docker&v=0"></a>
-  <a href="https://github.com/ihmily/StreamCap/releases/latest">
-      <img alt="Latest Release" src="https://img.shields.io/github/v/release/ihmily/StreamCap"></a>
-  <a href="https://github.com/ihmily/StreamCap/releases/latest">
-      <img alt="Downloads" src="https://img.shields.io/github/downloads/ihmily/StreamCap/total?v=0"></a>
+  <img alt="Python requirement" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
 </p>
 <div align="center">
   简体中文 / <a href="./README_EN.md">English</a>
@@ -19,11 +12,15 @@
 
 
 
-StreamCap 是一个基于FFmpeg和StreamGet的多平台直播流录制客户端，覆盖 40+ 国内外主流直播平台，支持批量录制、循环监控、定时监控和自动转码等功能。
+> 修改声明：本文档已由 streamgit 贡献者修改，更新了项目名称、仓库地址及运行和打包说明。
+
+streamgit 是一个基于 [StreamCap](https://github.com/ihmily/StreamCap) 的多平台直播流录制客户端，使用 FFmpeg 和 StreamGet，支持批量录制、循环监控、定时监控和自动转码等功能。初始开发版本为 `0.1.0`，尚未发布发行版。
+
+原始项目由 Hmily 及上游贡献者开发，采用 [Apache-2.0](./LICENSE) 许可证；本项目保留原始版权、许可证和贡献者署名。
 
 ## ✨功能特性
 
-- **多端支持**：支持Windows/MacOS/Web运行
+- **运行方式**：Windows/macOS 桌面模式，以及 Web 模式；Linux 请使用 Web 模式。
 - **循环监控**：实时监控直播间状态，开播即录。
 - **定时任务**：根据设定时间范围检查直播间状态。
 - **多种输出格式**：支持 ts、flv、mkv、mov、mp4、mp3、m4a 等格式。
@@ -32,44 +29,47 @@ StreamCap 是一个基于FFmpeg和StreamGet的多平台直播流录制客户端�
 
 ## 📸录制界面
 
-![StreamCap Interface](./assets/images/example01.png)
+以下为保留的 **StreamCap 上游参考截图**，用于说明界面和录制流程，并非 streamgit 的新版界面截图。
+
+![StreamCap 上游参考界面](./assets/images/example01.png)
 
 ## 🛠️快速开始
 
-### 1.**运行预构建的程序**：
+### 1. 发行与本地构建
 
-访问 [StreamCap Releases](https://github.com/ihmily/StreamCap/releases/latest) 页面，根据自身系统下载对应的最新版本压缩包。
+本次初始化不发布预构建程序。请按下文从源码运行，或参考[打包说明](./docs/packaging.md)自行构建：
 
-- **Windows 用户**：下载 `StreamCap.zip` 文件，解压后运行 `StreamCap.exe`。
-- **macOS 用户**：下载 `StreamCap.dmg` 文件，按照提示完成安装，即可在启动台找到应用并运行。
+- **Windows**：构建入口为 `dist/streamgit/streamgit.exe`，运行时须保留完整的 `streamgit` 目录及其 `_internal` 子目录。
+- **macOS**：构建产物为 `dist/streamgit.app`。
+
+打包工作流成功运行后，Actions 产物名称为 `streamgit-windows` 和 `streamgit-macos`；它们与正式发行版不同。未来如有发行版，将列于 [streamgit Releases](https://github.com/213740671/streamgit/releases)，该页面不表示当前已有可下载的安装包。
 
 ### 2.从源代码运行
 
-确保已安装 **Python 3.10** 或更高版本。💥
+请先安装 **Python 3.10** 或更高版本，并满足 [pyproject.toml](./pyproject.toml) 及所选依赖的 Python 版本要求。
 
 1.**克隆项目代码**：
 
 ```bash
-git clone https://github.com/ihmily/StreamCap.git
-cd StreamCap
+git clone https://github.com/213740671/streamgit.git
+cd streamgit
 ```
 
 2.**安装依赖**：
 
+按运行方式选择一组依赖（均已包含 `streamget`）：
+
 ```bash
-# 安装核心依赖
-pip install -i https://pypi.org/simple streamget 
-
 # 桌面端
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
-# Web端
-pip install -r requirements-web.txt
+# 或者 Web 端
+python -m pip install -r requirements-web.txt
 ```
 
 3.**配置运行环境**：
 
-将.env.example示例配置文件复制一份并将文件重命名为.env
+将 `.env.example` 示例配置文件复制为 `.env`（Windows PowerShell 可使用 `Copy-Item .env.example .env`）：
 
 ```bash
 cp .env.example .env
@@ -91,7 +91,7 @@ Linux请使用web方式运行，修改 `.env` 文件，将 `PLATFORM` 的值改�
 python main.py --web
 ```
 
-启动成功后，通过 `http://127.0.0.1:6006` 访问。更多配置请参考 [Web运行指南](https://github.com/ihmily/StreamCap/wiki/安装指南#web-端运行)
+启动成功后，通过 `http://127.0.0.1:6006` 访问。主机、端口等配置见本地 [`.env.example`](./.env.example)；录制、Cookie、推送和安全登录选项可在程序设置页调整。
 
 如果程序提示缺少 FFmpeg，请访问 FFmpeg 官方下载页面[Download FFmpeg](https://ffmpeg.org/download.html)，下载预编译的 FFmpeg 可执行文件，并配置环境变量。
 
@@ -101,13 +101,13 @@ python main.py --web
 
 1.**快速启动**
 
-最简单方法是使用`docker compose`运行，进入项目根目录后，只需简单执行以下命令(确保已经存在`.env`文件)：
+在项目根目录准备好 `.env` 后执行以下命令。Compose 从当前检出代码本地构建 `streamgit:local`，不依赖上游 Docker Hub 镜像：
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-可选 `-d` 在后台运行。注意容器内时区问题，默认使用的是 `Asia/Shanghai` ，如需修改可以在.env文件配置。
+可添加 `-d` 在后台运行。默认时区为 `Asia/Shanghai`，可在 `.env` 中修改。默认 Web 地址为 `http://127.0.0.1:6006`；端口映射和数据挂载见 [docker-compose.yml](./docker-compose.yml)。
 
 2.**停止容器实例**
 
@@ -115,21 +115,25 @@ docker compose up
 docker compose stop
 ```
 
-3.**构建镜像(可选)**
+3.**单独构建镜像（可选）**
 
-Docker仓库中的镜像的代码版本不一定是最新的，如有需要运行本仓库主分支最新代码，可以本地自定义构建
+如需不通过 Compose 构建当前代码：
 
 ```bash
-docker build -t streamcap .
+docker build -t streamgit:local .
 ```
 
-## 😺已支持平台
+可选的发布镜像地址为 `ghcr.io/213740671/streamgit`。仅在本仓库的镜像发布工作流成功完成、且对应镜像标签确实存在后才能使用；本次初始化不保证镜像已发布。默认 Compose 配置始终使用本地构建。
 
-**国内平台（30+）**：
+## 😺平台与地址示例
+
+平台适配由 `streamget` 提供。以下保留上游平台列表和地址格式示例，并非对各站点当前可用性的逐项验证；站点变更、Cookie、网络条件和依赖版本均可能影响录制。
+
+**国内平台示例**：
 
 抖音、快手、虎牙、斗鱼、B站、小红书、YY、映客、Acfun、Blued、京东、淘宝...
 
-**海外平台（10+）**：
+**海外平台示例**：
 
 TikTok、Twitch、PandTV、Soop、Twitcasting、CHZZK、Shopee、Youtube、LiveMe、Flextv(TTingLive)、Popkontv、Bigo...
 
@@ -301,9 +305,15 @@ https://xcqrkj.com/web/video.php?roomnumber=10394232
 
 ## 📖文档
 
-如需完整文档和高级用法，请访问官方文档 [Wiki](https://github.com/ihmily/StreamCap/wiki/%E4%B8%BB%E9%A1%B5)
+- [运行配置示例](./.env.example)
+- [本地打包说明](./docs/packaging.md)
+- [上游 StreamCap Wiki（参考资料）](https://github.com/ihmily/StreamCap/wiki)：仅供了解继承的功能，项目名称、路径及版本信息可能与 streamgit 不同。
 
 ## ❤️贡献者
+
+streamgit 的新增贡献可在[本仓库提交记录](https://github.com/213740671/streamgit/commits)中查看。[本仓库贡献者列表](https://github.com/213740671/streamgit/graphs/contributors)也包含保留下来的上游历史贡献。
+
+感谢 [StreamCap 上游贡献者](https://github.com/ihmily/StreamCap/graphs/contributors)的原始工作；以下头像展示的是上游贡献者，而非 streamgit 的独立贡献记录：
 
 <a href="https://github.com/ihmily/StreamCap/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=ihmily/StreamCap" />
@@ -311,7 +321,7 @@ https://xcqrkj.com/web/video.php?roomnumber=10394232
 
 ## 📜许可证
 
-StreamCap在Apache License 2.0下发布。有关详情，请参阅[LICENSE](./LICENSE)文件。
+streamgit 沿用上游 StreamCap 的 Apache License 2.0，保留原始版权声明。有关详情，请参阅未更改的 [LICENSE](./LICENSE) 文件；来源和修改说明见 [NOTICE](./NOTICE)。
 
 ## 🙏特别感谢
 
@@ -321,4 +331,4 @@ StreamCap在Apache License 2.0下发布。有关详情，请参阅[LICENSE](./LI
 - [FFmpeg](https://ffmpeg.org)
 - [streamget](https://github.com/ihmily/streamget)
 
-如果您有任何问题或建议，请随时通过GitHub Issues与我们联系。
+如果您有问题或建议，请提交到 [streamgit Issues](https://github.com/213740671/streamgit/issues)。

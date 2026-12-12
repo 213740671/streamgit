@@ -1,3 +1,4 @@
+# Modified for streamgit: keep application branding and exclude local verification environments.
 # Version Control
 **/.git
 
@@ -17,6 +18,7 @@
 **/*.log
 **/node_modules
 **/venv
+**/.venv
 
 # IDE Files
 **/.vscode
@@ -25,4 +27,3 @@
 # Static Assets (Adjust as needed)
 **/.iconset/
 **/*.icns
-assets/images
