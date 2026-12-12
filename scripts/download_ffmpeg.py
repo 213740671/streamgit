@@ -77,6 +77,8 @@ def extract_ffmpeg(archive_path: Path, output_path: Path, target_platform: str) 
 
 def verify_ffmpeg(ffmpeg_path: Path) -> None:
     command = [str(ffmpeg_path), "-version"]
+    if platform.system() == "Darwin" and platform.machine() == "arm64":
+        command = ["arch", "-x86_64", *command]
     try:
         import subprocess
 
