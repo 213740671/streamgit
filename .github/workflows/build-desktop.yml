@@ -108,6 +108,61 @@ jobs:
           fi
           python scripts/build.py --platform macos $REFRESH_ARG
 
+      - name: Launch the packaged macOS app with isolated user data
+        run: |
+          python - <<'PY'
+          import os
+          import signal
+          import subprocess
+          import tempfile
+          import time
+          from pathlib import Path
+
+          root = Path.cwd()
+          executable = root / "dist/streamgit.app/Contents/MacOS/streamgit"
+          screenshot = root / "dist/streamgit-macos-startup.png"
+          with tempfile.TemporaryDirectory(prefix="streamgit-package-") as directory:
+              home = Path(directory)
+              env = {**os.environ, "HOME": str(home), "PYTHON_DOTENV_DISABLED": "1"}
+              process = subprocess.Popen([str(executable)], cwd=home, env=env, start_new_session=True)
+              log = home / "Library/Application Support/streamgit/logs/streamget.log"
+              try:
+                  deadline = time.monotonic() + 30
+                  while time.monotonic() < deadline:
+                      if process.poll() is not None:
+                          raise AssertionError(f"Packaged app exited with {process.returncode}")
+                      text = log.read_text(encoding="utf-8") if log.is_file() else ""
+                      if "Restored last route: /home" in text:
+                          break
+                      time.sleep(0.1)
+                  else:
+                      raise AssertionError(f"Packaged app did not establish a native session: {text}")
+                  # Give the native compositor a presentation interval after the
+                  # page's successful client round trip before capturing it.
+                  time.sleep(1)
+                  subprocess.run(["screencapture", "-x", str(screenshot)], check=True, timeout=5)
+                  assert screenshot.stat().st_size > 0
+                  ffmpeg = home / "Library/Application Support/streamgit/ffmpeg/ffmpeg"
+                  if not ffmpeg.is_file():
+                      ffmpeg = root / "dist/streamgit.app/Contents/Resources/ffmpeg/ffmpeg"
+                  subprocess.run([str(ffmpeg), "-version"], check=True, capture_output=True, timeout=15)
+                  print("PASS: full packaged app connected, restored /home, and executed bundled FFmpeg")
+              finally:
+                  os.killpg(process.pid, signal.SIGTERM)
+                  try:
+                      process.wait(timeout=5)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(process.pid, signal.SIGKILL)
+                      process.wait(timeout=5)
+          PY
+
+      - name: Upload packaged macOS visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: r01-packaged-macos-startup
+          path: dist/streamgit-macos-startup.png
+          if-no-files-found: error
+
       - name: Package dmg
         run: |
           python -c "from pathlib import Path; path = Path('scripts/create_macos_dmg.sh'); path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))"
