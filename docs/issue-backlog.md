@@ -131,7 +131,7 @@
 | R01.1 / BASE-001 | 安全升级路线：Python `>=3.11,<4.0`，Flet/flet-video 1.0.5、FastAPI `>=0.163.2,<0.164.0`、Starlette `>=1.3.1,<2.0.0`；四套依赖入口一致，桌面预装 Web 运行依赖，Web 不增加托盘包。 | 两个独立干净虚拟环境：Python 3.11.9 桌面、3.12.10 Web。实际安装均为 Flet 1.0.5、FastAPI 0.163.2、Starlette 1.10.0、StreamGet 4.0.10；`uv pip check` 均通过。Poetry 检查及 3.11 解析、requirements 的 3.11 Web/3.12 桌面解析通过。 |
 | R01.1 / 必要界面兼容 | 迁移删除的 shared_preferences、go 路由及颜色别名；客户端归档按平台/版本缓存，避免 0.85.3 与 1.0.5 协议混用。视频 API 保持 COEP 下的同站跨端口播放，不全局放开跨站嵌入。 | Web 登录、刷新后会话恢复、主页/录制/设置/存储/说明导航及移动底部导航实际可用；Windows 原生窗口、导航、本地预览实际打开。Web 测试视频可见并返回 206；跨站 localhost→127.0.0.1 请求被浏览器阻止。macOS 运行/打包、完整 PyInstaller 产物未验证。 |
 | R01.2 / BASE-002 | Ruff 目标明确为 py311；4 处超时异常使用该基线下等价的内置 TimeoutError，不关闭 UP041。CI 和问题模板同步 Python 基线。 | `ruff check main.py app tests scripts/build.py --config .ruff.toml` 与相同范围的 `ruff format --check --diff` 均通过；104 个文件已符合格式。云端 CI 尚未运行；Poetry 另有原有 license 表格式弃用警告，非本轮错误。 |
-| R01.3 / UP-522 | 删除非必要 thread_queue_size 与原无效 reconnect 参数，不新增断流恢复策略；HTTP headers/proxy/user_agent 和 correct_ts_overflow 放在正确输入侧。 | FFmpeg 8.0.1、9.1 各运行 8 个回归方法：11 种格式分段/非分段、转码、代理/请求头、本地输入、自然 EOF、404、命名及音视频解码。输出视频均保留六帧与音轨，无有限资源重复回放。 |
+| R01.3 / UP-522 | 删除非必要 thread_queue_size 与原无效 reconnect 参数，不新增断流恢复策略；HTTP headers/proxy/user_agent 和 correct_ts_overflow 放在正确输入侧。 | FFmpeg 8.0.1、9.1 各运行 9 个真实录制回归方法：格式分段/非分段、CHZZK fMP4分片、转码、代理/请求头、本地输入、自然 EOF、404、命名及音视频解码。输出视频与音轨均完整；缺失输入失败且不生成录制文件。真实 recorder 调用链还在本地 8/9 下分别通过普通 HTTP、CHZZK HLS 与 404 状态清理验证。 |
 | R01.4 / UP-279 | extension_picky=0 仅限 CHZZK 且 URL 路径以 .m3u8 结尾，查询参数不影响识别；不设置 allowed_extensions=ALL。 | 两个版本均通过 .m4v/.m4s fMP4 分片；其他平台仍拒绝错误封装后缀，本地 .bin 分片仍被安全边界拒绝。真实授权 CHZZK 缺少可复现样例，整条 issue 保留待平台验证。 |
 
 **可重复的相关检查**（逐项覆盖目标，不用无关全量替代）：
