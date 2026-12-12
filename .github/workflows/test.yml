@@ -205,18 +205,18 @@ jobs:
           docker run --rm \
             -e FFMPEG_DEBIAN_VERSION='${{ matrix.package_version }}' \
             -e FFMPEG_DEBIAN_SECURITY_SNAPSHOT='${{ matrix.security_snapshot }}' \
-            -v "$PWD:/work:ro" -w /work debian:12-slim sh -eu -c '
-              apt-get update -qq
-              apt-get install -y --no-install-recommends ca-certificates python3
+            -v "$PWD:/work:ro" -w /work debian:bookworm-20240812-slim sh -eu -c '
               rm /etc/apt/sources.list.d/debian.sources
-              printf "%s\n" "deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/${{ matrix.snapshot }} bookworm main" > /etc/apt/sources.list
+              # APT verifies archive signatures and package hashes; the historical
+              # image has no CA bundle until its first package installation.
+              printf "%s\n" "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${{ matrix.snapshot }} bookworm main" > /etc/apt/sources.list
               if [ -n "$FFMPEG_DEBIAN_SECURITY_SNAPSHOT" ]; then
-                printf "%s\n" "deb [check-valid-until=no] https://snapshot.debian.org/archive/debian-security/$FFMPEG_DEBIAN_SECURITY_SNAPSHOT bookworm-security main" >> /etc/apt/sources.list
+                printf "%s\n" "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/$FFMPEG_DEBIAN_SECURITY_SNAPSHOT bookworm-security main" >> /etc/apt/sources.list
               fi
 
               rm -rf /var/lib/apt/lists/*
-              apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=30 update -qq
-              apt-get install -y --no-install-recommends "ffmpeg=$FFMPEG_DEBIAN_VERSION"
+              apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=30 update -qq
+              apt-get install -y --no-install-recommends ca-certificates python3 "ffmpeg=$FFMPEG_DEBIAN_VERSION"
               dpkg-query --show --showformat="\${Version}\\n" ffmpeg
               ffmpeg -version
               ffprobe -version
