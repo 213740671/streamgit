@@ -92,7 +92,7 @@ vendor/ffmpeg/macos/ffmpeg
 vendor/ffmpeg/windows/ffmpeg.exe
 ```
 
-脚本只提取 `ffmpeg` / `ffmpeg.exe`，不会保留 `ffplay`、`ffprobe`。
+macOS 使用 Evermeet 提供的版本化 FFmpeg 9.1 压缩包，避免已失效的动态发行下载地址；Windows 下载当前 essentials 构建。脚本只提取 `ffmpeg` / `ffmpeg.exe`，不会保留 `ffplay`、`ffprobe`。
 
 打包时 `scripts/build.py` 会自动检测这些文件；存在则打进包里。若不想打包 FFmpeg：
 

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VENDOR_FFMPEG_DIR = ROOT / "vendor" / "ffmpeg"
 
 DEFAULT_URLS = {
-    "macos": "https://evermeet.cx/ffmpeg/getrelease/zip",
+    "macos": "https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip",
     "windows": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
 }
 
