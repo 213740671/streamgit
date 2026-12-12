@@ -55,7 +55,7 @@ dist/streamgit/
 
 Windows 使用 PyInstaller one-dir 结构：`dist/streamgit/streamgit.exe` 是用户入口，运行依赖、资源文件和 DLL 放在同一目录的 `_internal` 中。分发或移动时应保留完整的 `streamgit` 目录。
 
-打包工作流成功运行后，可在相应的 GitHub Actions 运行页面下载名为 `streamgit-windows` 和 `streamgit-macos` 的产物。Actions 提供 ZIP 下载；解压后保留应用的完整目录结构。Actions 产物不是正式 Release，也不保证本仓库已经生成过这些产物。
+已在 [R01 双平台打包验收](https://github.com/213740671/streamgit/actions/runs/49003791916) 生成 `streamgit-windows`、`streamgit-macos` 产物；两平台均实际打开主页并执行包内 FFmpeg，原生截图分别保存为 `r01-packaged-windows-startup`、`r01-packaged-macos-startup`。可在该 Actions 页面下载；构建产物按 GitHub 保留期保存，不是正式 Release。Windows 解压后保留完整目录；macOS 下载包内包含 DMG。
 
 将来若发布正式版本，目标页面为 [streamgit Releases](https://github.com/213740671/streamgit/releases)；当前请按本文档本地构建。
 
